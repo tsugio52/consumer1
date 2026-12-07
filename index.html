@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費者の認知プロセス 第1回デモ：知覚と注意</title>
+<style>
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --surface-alt: #eef2f7;
+  --navy: #1b365d;
+  --navy-light: #2b4c7e;
+  --accent: #d96b27;
+  --accent-soft: #fff3eb;
+  --teal: #1d7a74;
+  --teal-soft: #e6f4f3;
+  --danger: #c0392b;
+  --danger-soft: #fdecea;
+  --text: #1e293b;
+  --muted: #5a6a82;
+  --border: #d5dde8;
+  --radius: 10px;
+  --shadow: 0 2px 8px rgba(27, 54, 93, 0.08);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", system-ui, -apple-system, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.65;
+}
+header {
+  background: var(--navy);
+  color: #fff;
+  padding: 20px 24px 16px;
+  border-bottom: 4px solid var(--accent);
+}
+header .meta { font-size: 0.85rem; opacity: 0.85; letter-spacing: 0.04em; }
+header h1 { margin: 4px 0 4px; font-size: 1.46rem; font-weight: 700; }
+header p { margin: 0; font-size: 0.92rem; opacity: 0.9; }
+.tabs {
+  display: flex; flex-wrap: wrap; gap: 6px;
+  background: var(--surface); padding: 10px 20px;
+  border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 20;
+}
+.tab-btn {
+  border: 1px solid var(--border); background: var(--surface-alt); color: var(--navy);
+  padding: 9px 15px; border-radius: 8px; cursor: pointer;
+  font-size: 0.9rem; font-weight: 600; transition: all 0.15s ease;
+}
+.tab-btn:hover { background: #e1e8f2; }
+.tab-btn.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+main { max-width: 1080px; margin: 22px auto 48px; padding: 0 18px; }
+.panel { display: none; }
+.panel.active { display: block; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px 22px; margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.card h2 {
+  margin: 0 0 10px; font-size: 1.18rem; color: var(--navy);
+  border-left: 4px solid var(--accent); padding-left: 10px;
+}
+.card h3 { margin: 14px 0 8px; font-size: 1.02rem; color: var(--navy-light); }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid var(--navy); background: var(--navy); color: #fff;
+  padding: 8px 14px; border-radius: 7px; cursor: pointer;
+  font-size: 0.88rem; font-weight: 600; transition: all 0.15s;
+}
+.btn:hover { background: var(--navy-light); }
+.btn.secondary { background: var(--surface); color: var(--navy); }
+.btn.secondary:hover { background: var(--surface-alt); }
+.btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.accent:hover { background: #bf5a1c; }
+.btn.active-mode { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+.callout {
+  background: var(--surface-alt); border-left: 4px solid var(--navy);
+  padding: 12px 15px; border-radius: 0 8px 8px 0; margin: 12px 0; font-size: 0.92rem;
+}
+.callout.accent { background: var(--accent-soft); border-left-color: var(--accent); }
+.callout.teal { background: var(--teal-soft); border-left-color: var(--teal); }
+.callout.danger { background: var(--danger-soft); border-left-color: var(--danger); }
+.badge {
+  display: inline-block; padding: 2px 9px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; background: var(--surface-alt);
+  color: var(--navy); border: 1px solid var(--border);
+}
+.badge.accent { background: var(--accent-soft); color: var(--accent); border-color: #f3c6a7; }
+.badge.teal { background: var(--teal-soft); color: var(--teal); border-color: #a9dad6; }
+.badge.danger { background: var(--danger-soft); color: var(--danger); border-color: #f2b8b5; }
+textarea, input[type="text"], input[type="number"], select {
+  width: 100%; padding: 9px 12px; border: 1px solid var(--border);
+  border-radius: 7px; font-family: inherit; font-size: 0.92rem; background: #fff;
+}
+.svg-box {
+  background: #fbfcfe; border: 1px solid var(--border);
+  border-radius: 8px; padding: 12px; text-align: center; overflow-x: auto;
+}
+table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.9rem; }
+th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: left; }
+th { background: var(--surface-alt); color: var(--navy); }
+.small { font-size: 0.84rem; color: var(--muted); }
+footer {
+  text-align: center; padding: 16px; color: var(--muted);
+  font-size: 0.82rem; border-top: 1px solid var(--border); background: var(--surface);
+}
+
+.ad-board {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  padding: 18px;
+  background: #f8fafc;
+  border: 2px solid var(--navy);
+  border-radius: 10px;
+  min-height: 230px;
+  align-items: center;
+}
+.ad-item {
+  padding: 16px 8px;
+  text-align: center;
+  border-radius: 8px;
+  background: #e9eef5;
+  color: #334155;
+  font-weight: 700;
+  font-size: 1rem;
+  border: 1px solid #cbd5e1;
+}
+.ad-orange {
+  background: #d96b27;
+  color: #fff;
+  border-color: #b45309;
+  font-size: 1.15rem;
+  box-shadow: 0 3px 10px rgba(217,107,39,0.3);
+}
+.ad-bubble {
+  background: #fff;
+  color: var(--navy);
+  border: 3px solid var(--navy);
+  border-radius: 999px;
+  position: relative;
+  font-size: 0.98rem;
+  box-shadow: 0 3px 8px rgba(27,54,93,0.18);
+}
+.ad-bubble::after {
+  content: "";
+  position: absolute;
+  bottom: -10px;
+  left: 28%;
+  border-width: 10px 8px 0;
+  border-style: solid;
+  border-color: var(--navy) transparent transparent transparent;
+}
+.brand-chk {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 11px;
+  margin: 4px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.88rem;
+}
+.brand-chk.checked { background: var(--accent-soft); border-color: var(--accent); font-weight: 700; }
+.slider-row { margin: 10px 0; }
+.slider-row label { display: flex; justify-content: space-between; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+input[type="range"] { width: 100%; accent-color: var(--navy); }
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">消費者の認知プロセス（1） ／ インタラクティブ体験デモ</div>
+  <h1>知覚と注意：情報の入り口</h1>
+  <p>5秒間の広告体験・ゲシュタルトの法則＆動機による知覚（B/13）・覚醒と注意の逆U字・視覚探索と鮮明さの落とし穴</p>
+</header>
+
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="openTab('t1', this)">1. 体験1：5秒間の広告</button>
+  <button class="tab-btn" onclick="openTab('t2', this)">2. 体験2：ゲシュタルト＆B/13</button>
+  <button class="tab-btn" onclick="openTab('t3', this)">3. 体験3：覚醒の逆U字＆五感</button>
+  <button class="tab-btn" onclick="openTab('t4', this)">4. 視覚探索＆鮮明さの落とし穴</button>
+</nav>
+
+<main>
+  <!-- TAB 1 -->
+  <section id="t1" class="panel active">
+    <div class="card">
+      <h2>体験1：5秒間の広告（何が注意を引いたか？）</h2>
+      <p>「5秒間スタート」を押すと、12個の架空ブランド名が<strong>5秒だけ</strong>表示されて隠れます。隠れたあと、覚えていたブランド名を選んでみましょう。</p>
+      <div class="btn-row">
+        <button class="btn accent" onclick="startAdExp()">▶ 5秒間スタート</button>
+        <button class="btn secondary" onclick="showAdAll()">一覧を再表示</button>
+        <span class="badge accent" id="ad-timer">待機中</span>
+      </div>
+
+      <div id="ad-stage" class="ad-board" style="justify-items:stretch;">
+        <div style="grid-column:1 / -1;text-align:center;color:var(--muted);padding:40px 10px;">
+          上の「5秒間スタート」ボタンを押すと、12個のブランドが表示されます。
+        </div>
+      </div>
+
+      <div id="ad-recall-area" style="display:none;margin-top:14px;">
+        <h3>覚えていたブランド名をすべてクリックして選ぼう</h3>
+        <div id="ad-choices"></div>
+        <div class="btn-row">
+          <button class="btn" onclick="evaluateAdRecall()">結果を分析する</button>
+        </div>
+        <div id="ad-result"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2 -->
+  <section id="t2" class="panel">
+    <div class="card">
+      <h2>体験2：ゲシュタルトの法則（近接・類同・閉合・図と地）</h2>
+      <p>法則を切り替えて、スライダーやボタンで「見え方のまとまり」がどう変わるかを確かめましょう。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="g-prox" onclick="setGestalt('prox')">A. 近接</button>
+        <button class="btn secondary" id="g-sim" onclick="setGestalt('sim')">B. 類同</button>
+        <button class="btn secondary" id="g-clo" onclick="setGestalt('clo')">C. 閉合</button>
+        <button class="btn secondary" id="g-fg" onclick="setGestalt('fg')">D. 図と地</button>
+      </div>
+      <div class="grid-2" style="align-items:center;">
+        <div class="svg-box">
+          <svg id="gestalt-svg" viewBox="0 0 360 200" width="100%"></svg>
+        </div>
+        <div>
+          <div id="gestalt-ctrl"></div>
+          <div id="gestalt-desc" class="callout accent"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>動機も知覚を変える：Balcetis &amp; Dunning (2006) の「B ／ 13」</h2>
+      <p>下のあいまいな図形が「アルファベット（B）」なら<strong>搾りたてのオレンジジュース</strong>、「数字（13）」なら<strong>においのきつい健康ドリンク</strong>を飲むルールだと思って、一瞬だけ見てください（条件を逆転することもできます）。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="bd-alpha" onclick="setBdCond('alpha')">都合がよい＝アルファベット（B）</button>
+        <button class="btn secondary" id="bd-num" onclick="setBdCond('num')">都合がよい＝数字（13）</button>
+      </div>
+      <div class="grid-2" style="align-items:center;">
+        <div class="svg-box">
+          <svg viewBox="0 0 240 130" width="220">
+            <rect width="240" height="130" fill="#fff"/>
+            <text x="86" y="88" font-size="66" font-weight="700" font-family="Georgia, serif" fill="#1b365d">I</text>
+            <text x="108" y="88" font-size="66" font-weight="700" font-family="Georgia, serif" fill="#1b365d">3</text>
+          </svg>
+        </div>
+        <div>
+          <p id="bd-rule-txt" class="small"></p>
+          <div class="btn-row">
+            <button class="btn secondary" onclick="ansBd('B')">「B」に見えた</button>
+            <button class="btn secondary" onclick="ansBd('13')">「13」に見えた</button>
+          </div>
+          <div id="bd-res"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3 -->
+  <section id="t3" class="panel">
+    <div class="card">
+      <h2>体験3：スーパーボウルCMと「覚醒 × 注意」の逆U字（Pavelchak ら, 1988）</h2>
+      <p>アメリカンフットボール決勝戦の中継中に流れたCMをよく覚えていたのは、<strong>(A) 試合をしているチームの熱烈なファン</strong>と、<strong>(B) 娯楽としてなんとなく見ていた人</strong>のどちらでしょう？</p>
+      <div class="btn-row">
+        <button class="btn secondary" onclick="ansSuperBowl('A')">(A) 熱烈なファン</button>
+        <button class="btn accent" onclick="ansSuperBowl('B')">(B) なんとなく見ていた人</button>
+      </div>
+      <div id="sb-res"></div>
+
+      <div class="grid-2" style="align-items:center;margin-top:12px;">
+        <div>
+          <div class="slider-row">
+            <label><span>覚醒水準（眠い 0 〜 ほどほど 50 〜 極度の興奮 100）</span><span id="ar-val">50</span></label>
+            <input type="range" id="ar-slider" min="0" max="100" value="50" oninput="renderArousal()">
+          </div>
+          <div id="ar-desc" class="callout"></div>
+        </div>
+        <div class="svg-box">
+          <svg id="ar-svg" viewBox="0 0 340 190" width="100%"></svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>五感と知覚：店内の音楽（North ら, 1999）＆ 香りの逆U字</h2>
+      <div class="grid-2">
+        <div>
+          <h3>聴覚：店内のBGMを切り替える</h3>
+          <div class="btn-row">
+            <button class="btn active-mode" id="mus-fr" onclick="setMusic('fr')">🇫🇷 フランス音楽を流す</button>
+            <button class="btn secondary" id="mus-de" onclick="setMusic('de')">🇩🇪 ドイツ音楽を流す</button>
+          </div>
+          <div id="mus-res" class="callout teal"></div>
+        </div>
+        <div>
+          <h3>嗅覚：店内の香りの強さ（逆U字）</h3>
+          <div class="slider-row">
+            <label><span>香りの強さ</span><span id="sc-val">ほどよい（50）</span></label>
+            <input type="range" id="sc-slider" min="0" max="100" value="50" oninput="renderScent()">
+          </div>
+          <div id="sc-res" class="callout"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4 -->
+  <section id="t4" class="panel">
+    <div class="card">
+      <h2>視覚的選択的注意：典型的な探索パターン（Megaw &amp; Richardson, 1979）</h2>
+      <p>西洋の文字文化では「まず中央 → 左上 → 右 → 左下 → 右」と探索する傾向がありますが、何を探しているか（認知的要因）や書字方向で変わります。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="vs-west" onclick="setVsMode('west')">典型パターン（中央→Z字探索）</button>
+        <button class="btn secondary" id="vs-goal" onclick="setVsMode('goal')">目標探索（「緑茶」を探すとき）</button>
+      </div>
+      <div class="svg-box">
+        <svg id="vs-svg" viewBox="0 0 460 190" width="100%" style="max-width:460px;"></svg>
+      </div>
+      <div id="vs-desc" class="callout"></div>
+    </div>
+
+    <div class="card">
+      <h2>鮮明さ（Vivid）の落とし穴：目を引けば成功、ではない</h2>
+      <p>強烈で鮮明な刺激は注意を引きますが、<strong>メッセージの結論と一致していないと、かえって中身から注意をそらします</strong>。</p>
+      <div class="btn-row">
+        <button class="btn active-mode" id="vv-bad" onclick="setVivid('bad')">不一致（無関係な強烈イメージ）</button>
+        <button class="btn secondary" id="vv-good" onclick="setVivid('good')">一致（商品のよさと結びつく鮮明さ）</button>
+      </div>
+      <div id="vv-stage" class="callout" style="background:#fff;border:1px solid var(--border);"></div>
+    </div>
+  </section>
+</main>
+
+<footer>消費者の認知プロセス（1）「知覚と注意」スタンドアローン体験教材 ／ 参考文献：Jansson-Boyd (2010)</footer>
+
+<script>
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// --- TAB 1: 5-second Ad ---
+const brands = [
+  { name: 'ソラニワ', cls: 'ad-item', feat: '左上（位置）' },
+  { name: 'KUMO', cls: 'ad-item', feat: '通常' },
+  { name: 'ミナト食品', cls: 'ad-item', feat: '通常' },
+  { name: 'はやて', cls: 'ad-item ad-orange', feat: '色（前注意的検出）' },
+  { name: 'ルミナ', cls: 'ad-item', feat: '通常' },
+  { name: 'あおば', cls: 'ad-item', feat: '通常' },
+  { name: '新発売！TORIO', cls: 'ad-item ad-bubble', feat: '形・新奇性' },
+  { name: 'かぜの音', cls: 'ad-item', feat: '通常' },
+  { name: 'ヒカリ堂', cls: 'ad-item', feat: '通常' },
+  { name: 'NOVA', cls: 'ad-item', feat: '通常' },
+  { name: 'しずく', cls: 'ad-item', feat: '通常' },
+  { name: 'マルタ', cls: 'ad-item', feat: '通常' }
+];
+let adTimer = null;
+const pickedBrands = new Set();
+
+function renderAdBoard() {
+  document.getElementById('ad-stage').innerHTML = brands.map(b => `<div class="${b.cls}">${b.name}</div>`).join('');
+}
+function startAdExp() {
+  if (adTimer) clearInterval(adTimer);
+  pickedBrands.clear();
+  document.getElementById('ad-recall-area').style.display = 'none';
+  document.getElementById('ad-result').innerHTML = '';
+  renderAdBoard();
+  let sec = 5;
+  const badge = document.getElementById('ad-timer');
+  badge.textContent = `表示中：残り ${sec} 秒`;
+  adTimer = setInterval(() => {
+    sec--;
+    if (sec <= 0) {
+      clearInterval(adTimer);
+      badge.textContent = '終了！思い出して選ぼう';
+      document.getElementById('ad-stage').innerHTML = `<div style="grid-column:1 / -1;text-align:center;color:var(--navy);padding:45px 10px;font-weight:700;">画面を隠しました。下のリストから覚えていたブランドを選んでください。</div>`;
+      renderAdChoices();
+      document.getElementById('ad-recall-area').style.display = 'block';
+    } else {
+      badge.textContent = `表示中：残り ${sec} 秒`;
+    }
+  }, 1000);
+}
+function showAdAll() {
+  if (adTimer) clearInterval(adTimer);
+  document.getElementById('ad-timer').textContent = '全表示中';
+  renderAdBoard();
+}
+function renderAdChoices() {
+  document.getElementById('ad-choices').innerHTML = brands.map((b, i) =>
+    `<button class="brand-chk ${pickedBrands.has(i)?'checked':''}" onclick="toggleBrand(${i})">${pickedBrands.has(i)?'✓ ':''}${b.name}</button>`
+  ).join('');
+}
+function toggleBrand(i) {
+  if (pickedBrands.has(i)) pickedBrands.delete(i); else pickedBrands.add(i);
+  renderAdChoices();
+}
+function evaluateAdRecall() {
+  const hasOrange = pickedBrands.has(3);
+  const hasBubble = pickedBrands.has(6);
+  const hasTopLeft = pickedBrands.has(0);
+  document.getElementById('ad-result').innerHTML = `<div class="callout teal">
+    <strong>あなたが選んだ数：${pickedBrands.size} / 12 個</strong><br>
+    ・オレンジの「はやて」（色）：<strong>${hasOrange ? '記憶した！' : '未選択'}</strong><br>
+    ・吹き出し型の「新発売！TORIO」（形・新奇性）：<strong>${hasBubble ? '記憶した！' : '未選択'}</strong><br>
+    ・左上の「ソラニワ」（位置）：<strong>${hasTopLeft ? '記憶した！' : '未選択'}</strong><br>
+    <span class="small">見えていたはずの他のブランドも目には映っていましたが、限られた注意資源が「色・形・新奇性・位置・個人的関連」に配分され、それ以外は捨てられます。</span>
+  </div>`;
+}
+
+// --- TAB 2: Gestalt & B/13 ---
+let gMode = 'prox';
+let gVal = 70;
+function setGestalt(m) {
+  gMode = m;
+  ['prox','sim','clo','fg'].forEach(k => document.getElementById('g-'+k).className = k===m ? 'btn active-mode' : 'btn secondary');
+  gVal = 70;
+  renderGestalt();
+}
+function renderGestalt() {
+  const svg = document.getElementById('gestalt-svg');
+  const ctrl = document.getElementById('gestalt-ctrl');
+  const desc = document.getElementById('gestalt-desc');
+  if (gMode === 'prox') {
+    ctrl.innerHTML = `<div class="slider-row"><label><span>グループ間のすき間</span><span>${gVal}%</span></label><input type="range" min="0" max="100" value="${gVal}" oninput="gVal=+this.value;renderGestalt()"></div>`;
+    const gap = 12 + gVal * 0.45;
+    let dots = '';
+    for (let g = 0; g < 3; g++) {
+      const gx = 55 + g * (60 + gap);
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) {
+        dots += `<circle cx="${gx + c * 24}" cy="${75 + r * 36}" r="10" fill="#1b365d"/>`;
+      }
+    }
+    svg.innerHTML = dots;
+    desc.innerHTML = '<strong>近接の法則：</strong>同じ12個の点でも、近くにあるもの同士が「3つのまとまり」に見えます。スーパーでパスタソースの隣にパスタやイタリアワインを置く陳列はこれを利用しています。';
+  } else if (gMode === 'sim') {
+    ctrl.innerHTML = `<div class="btn-row"><button class="btn secondary" onclick="gVal=gVal?0:1;renderGestalt()">色分けを切り替え（ON / OFF）</button></div>`;
+    let dots = '';
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) {
+      const col = gVal ? (c % 2 === 0 ? '#1b365d' : '#d96b27') : '#1b365d';
+      dots += `<circle cx="${90 + c * 55}" cy="${40 + r * 40}" r="11" fill="${col}"/>`;
+    }
+    svg.innerHTML = dots;
+    desc.innerHTML = '<strong>類同の法則：</strong>縦も横も同じ間隔なのに、色や形が似ているものが「縦の列（同じ仲間）」に見えます。シリーズ商品の統一デザインや、PB商品を有名ブランドに似せる戦略で使われます。';
+  } else if (gMode === 'clo') {
+    ctrl.innerHTML = `<div class="btn-row"><button class="btn secondary" onclick="gVal=gVal?0:1;renderGestalt()">欠け具合を切り替え</button></div>`;
+    svg.innerHTML = `
+      <circle cx="115" cy="100" r="52" fill="none" stroke="#1b365d" stroke-width="6" stroke-dasharray="${gVal ? '46 22' : '340 0'}"/>
+      <text x="255" y="92" text-anchor="middle" font-size="22" font-weight="700" fill="#d96b27">${gVal ? '_ingle _ells' : 'Jingle Bells'}</text>
+      <text x="255" y="122" text-anchor="middle" font-size="11" fill="#5a6a82">${gVal ? '（J&Bの広告：欠けた文字を補う）' : '（完全な表記）'}</text>
+    `;
+    desc.innerHTML = '<strong>閉合の法則：</strong>欠けた円や抜けた文字（J&amp;Bを抜いた jingle bells）も、頭の中で補って完全な形として見ます。読み手が自分で補うことで深く処理され、記憶に残りやすくなります。';
+  } else {
+    ctrl.innerHTML = `<div class="slider-row"><label><span>商品（図）と背景（地）のコントラスト</span><span>${gVal}%</span></label><input type="range" min="10" max="100" value="${gVal}" oninput="gVal=+this.value;renderGestalt()"></div>`;
+    const bgOp = (100 - gVal) / 110;
+    svg.innerHTML = `
+      <rect x="20" y="20" width="320" height="160" rx="8" fill="rgba(217,107,39,${bgOp.toFixed(2)})" stroke="#cbd5e1"/>
+      <rect x="145" y="52" width="70" height="96" rx="10" fill="#d96b27" stroke="#fff" stroke-width="3"/>
+      <text x="180" y="105" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">新商品</text>
+    `;
+    desc.innerHTML = '<strong>図と地：</strong>見せたい商品を背景（地）からくっきり浮かび上がらせて「図」にすることで、短期記憶の負担を減らし即座に認識させられます。';
+  }
+}
+
+let bdCond = 'alpha';
+function setBdCond(c) {
+  bdCond = c;
+  document.getElementById('bd-alpha').className = c === 'alpha' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('bd-num').className = c === 'num' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('bd-rule-txt').innerHTML = c === 'alpha'
+    ? '現在のルール：<strong>「B（アルファベット）」なら美味しいオレンジジュース</strong>、「13（数字）」ならまずい健康ドリンク。'
+    : '現在のルール：<strong>「13（数字）」なら美味しいオレンジジュース</strong>、「B（アルファベット）」ならまずい健康ドリンク。';
+  document.getElementById('bd-res').innerHTML = '';
+}
+function ansBd(saw) {
+  const favorable = (bdCond === 'alpha' && saw === 'B') || (bdCond === 'num' && saw === '13');
+  document.getElementById('bd-res').innerHTML = `<div class="callout ${favorable?'accent':'teal'}">
+    <strong>「${saw}」に見えました（${favorable ? '都合のよいほう！' : '都合の悪いほう'}）</strong><br>
+    Balcetis &amp; Dunning (2006) の実験では、多くの参加者が無意識のうちに「美味しいオレンジジュースに割り当てられるほう」として図形を知覚しました。私たちは<strong>見たいように見る</strong>のです。
+  </div>`;
+}
+
+// --- TAB 3: Arousal & 5 Senses ---
+function ansSuperBowl(ans) {
+  const ok = ans === 'B';
+  document.getElementById('sb-res').innerHTML = `<div class="callout ${ok?'teal':'accent'}">
+    <strong>${ok ? '正解！' : '実は (B) です！'}</strong> よく覚えていたのは「なんとなく見ていた人」でした。熱烈なファンは試合への興奮（覚醒）が高すぎたため、CMに注意を向けられなかったのです（Pavelchak ら, 1988）。
+  </div>`;
+}
+function renderArousal() {
+  const v = +document.getElementById('ar-slider').value;
+  document.getElementById('ar-val').textContent = v;
+  // Inverted U: peak at 50
+  const att = Math.max(8, Math.round(100 - Math.pow((v - 50) / 5.2, 2)));
+  const px = x => 35 + x * 2.8;
+  const py = y => 160 - y * 1.3;
+  let pts = [];
+  for (let x = 0; x <= 100; x += 4) {
+    const y = Math.max(8, 100 - Math.pow((x - 50) / 5.2, 2));
+    pts.push(`${px(x)},${py(y)}`);
+  }
+  document.getElementById('ar-svg').innerHTML = `
+    <line x1="35" y1="160" x2="320" y2="160" stroke="#1b365d" stroke-width="2"/>
+    <line x1="35" y1="160" x2="35" y2="20" stroke="#1b365d" stroke-width="2"/>
+    <text x="178" y="182" text-anchor="middle" font-size="11" fill="#1b365d">覚醒（眠い → ほどほど → 興奮）</text>
+    <text x="15" y="90" text-anchor="middle" font-size="11" fill="#1b365d" transform="rotate(-90 15 90)">注意の広さ</text>
+    <polyline points="${pts.join(' ')}" fill="none" stroke="#1b365d" stroke-width="3"/>
+    <circle cx="${px(v)}" cy="${py(att)}" r="7" fill="#d96b27" stroke="#fff" stroke-width="2"/>
+  `;
+  const d = document.getElementById('ar-desc');
+  if (v < 30) {
+    d.className = 'callout';
+    d.innerHTML = `<strong>覚醒が低い（注意スコア ${att}）：</strong>眠い・退屈な状態。刺激に十分な注意を向けられません。`;
+  } else if (v <= 70) {
+    d.className = 'callout teal';
+    d.innerHTML = `<strong>中程度の覚醒（注意スコア ${att}）：</strong>もっとも多くの情報に注意を向けられる「ほどほど」のゾーンです。`;
+  } else {
+    d.className = 'callout danger';
+    d.innerHTML = `<strong>覚醒が高すぎる（注意スコア ${att}）：</strong>興奮やストレスで注意が極端に狭まり、CMなどの周辺情報が入らなくなります。`;
+  }
+}
+
+function setMusic(m) {
+  document.getElementById('mus-fr').className = m === 'fr' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('mus-de').className = m === 'de' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('mus-res').innerHTML = m === 'fr'
+    ? '<strong>フランス音楽（アコーディオン）を流した日：</strong>フランスワインがドイツワインの約3倍以上売れました（North ら, 1999）。客の多くは音楽の影響に気づいていませんでした。'
+    : '<strong>ドイツ音楽（ブラスバンド）を流した日：</strong>ドイツワインがフランスワインの約2倍近く売れました。聴覚刺激が連想を活性化し購買行動を変えます。';
+}
+function renderScent() {
+  const v = +document.getElementById('sc-slider').value;
+  const lbl = v < 20 ? '無臭・弱すぎ' : (v <= 70 ? 'ほどよい香り' : '強すぎる香り');
+  document.getElementById('sc-val').textContent = `${lbl}（${v}）`;
+  const r = document.getElementById('sc-res');
+  if (v < 20) { r.className = 'callout'; r.innerHTML = '香りがないと、店にいた時間を長く感じやすくなります。'; }
+  else if (v <= 70) { r.className = 'callout teal'; r.innerHTML = '心地よい強さの香りは、店や商品の評価を上げ、滞在体験を良くします。'; }
+  else { r.className = 'callout danger'; r.innerHTML = '香りが強すぎると不快感を与え、かえって評価が下がります（逆U字）。'; }
+}
+
+// --- TAB 4: Visual Search & Vividness ---
+function setVsMode(m) {
+  document.getElementById('vs-west').className = m === 'west' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('vs-goal').className = m === 'goal' ? 'btn active-mode' : 'btn secondary';
+  const svg = document.getElementById('vs-svg');
+  const d = document.getElementById('vs-desc');
+  if (m === 'west') {
+    svg.innerHTML = `
+      <rect x="20" y="15" width="420" height="160" rx="8" fill="#fff" stroke="#cbd5e1"/>
+      <circle cx="230" cy="95" r="24" fill="rgba(56,189,248,0.28)" stroke="#0284c7" stroke-dasharray="4 3"/>
+      <text x="230" y="99" text-anchor="middle" font-size="11" font-weight="700" fill="#0369a1">①中央</text>
+      <polyline points="230,95 75,45 385,45 75,145 385,145" fill="none" stroke="#d96b27" stroke-width="3" stroke-dasharray="6 4"/>
+      <circle cx="75" cy="45" r="12" fill="#1b365d"/><text x="75" y="49" text-anchor="middle" font-size="10" fill="#fff">②</text>
+      <circle cx="385" cy="45" r="12" fill="#1b365d"/><text x="385" y="49" text-anchor="middle" font-size="10" fill="#fff">③</text>
+      <circle cx="75" cy="145" r="12" fill="#1b365d"/><text x="75" y="145" dy="4" text-anchor="middle" font-size="10" fill="#fff">④</text>
+      <circle cx="385" cy="145" r="12" fill="#1b365d"/><text x="385" y="149" text-anchor="middle" font-size="10" fill="#fff">⑤</text>
+    `;
+    d.innerHTML = '<strong>西洋の文字文化での典型的な見方：</strong>最初に中央を見てから、本を読むように左上→右上→左下→右下へと探索する傾向があります（文化や縦書き・横書きでも変わります）。';
+  } else {
+    svg.innerHTML = `
+      <rect x="20" y="15" width="420" height="160" rx="8" fill="#fff" stroke="#cbd5e1"/>
+      <rect x="45" y="35" width="75" height="50" rx="6" fill="#e2e8f0"/><text x="82" y="64" text-anchor="middle" font-size="11">コーヒー</text>
+      <rect x="145" y="35" width="75" height="50" rx="6" fill="#e2e8f0"/><text x="182" y="64" text-anchor="middle" font-size="11">炭酸水</text>
+      <rect x="245" y="35" width="75" height="50" rx="6" fill="#e2e8f0"/><text x="282" y="64" text-anchor="middle" font-size="11">紅茶</text>
+      <rect x="345" y="105" width="75" height="50" rx="6" fill="#16a34a"/><text x="382" y="134" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">緑茶</text>
+      <path d="M 230,95 Q 310,95 365,120" fill="none" stroke="#d96b27" stroke-width="3.5"/>
+    `;
+    d.innerHTML = '<strong>認知的要因による探索：</strong>「緑茶を買おう」と決めている消費者は、Z字の順番を待たずに緑色のボトルへ直接視線を飛ばします。決まったパターンは絶対ではありません。';
+  }
+}
+function setVivid(m) {
+  document.getElementById('vv-bad').className = m === 'bad' ? 'btn active-mode' : 'btn secondary';
+  document.getElementById('vv-good').className = m === 'good' ? 'btn active-mode' : 'btn secondary';
+  const st = document.getElementById('vv-stage');
+  if (m === 'bad') {
+    st.innerHTML = `<div class="grid-2" style="align-items:center;">
+      <div style="background:#fef2f2;border:2px solid #dc2626;border-radius:8px;padding:16px;text-align:center;">
+        <div style="font-size:1.3rem;font-weight:800;color:#dc2626;">⚡ 大迫力の恐竜が街を破壊！ ⚡</div>
+        <div class="small" style="margin-top:6px;">（商品と無関係だが強烈に目を引く映像）</div>
+      </div>
+      <div><strong>商品の主張：</strong>「新発売の緑茶、茶葉の旨みアップ」<br><span class="small" style="color:var(--danger);">結果：恐竜の映像だけは覚えているのに、何の商品のCMだったか思い出せず、説得もされにくい！</span></div>
+    </div>`;
+  } else {
+    st.innerHTML = `<div class="grid-2" style="align-items:center;">
+      <div style="background:#ecfdf5;border:2px solid #1d7a74;border-radius:8px;padding:16px;text-align:center;">
+        <div style="font-size:1.25rem;font-weight:800;color:#1d7a74;">🍃 朝露に濡れた一番茶の葉と湯気 🍃</div>
+        <div class="small" style="margin-top:6px;">（商品の価値と直結した鮮明なイメージ）</div>
+      </div>
+      <div><strong>商品の主張：</strong>「摘みたて一番茶の香りそのまま」<br><span class="small" style="color:var(--teal);">結果：鮮明さがメッセージの結論と一致しているため、記憶にも態度にもプラスに働きます。</span></div>
+    </div>`;
+  }
+}
+
+setGestalt('prox');
+setBdCond('alpha');
+renderArousal();
+setMusic('fr');
+renderScent();
+setVsMode('west');
+setVivid('bad');
+</script>
+</body>
+</html>
